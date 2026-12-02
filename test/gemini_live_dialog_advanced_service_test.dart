@@ -81,6 +81,49 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('GeminiLiveDialogService Dual-Mode & Advanced Wiring Tests', () {
+    for (final mode in ['auto', 'basic', 'advanced']) {
+      test('Gemini 4 Live ($mode) 握手和工具响应遵循模型协议', () async {
+        final socket = _FakeLiveWebSocket();
+        final service = GeminiLiveDialogService(
+          settings: AppSettings(
+            pipelineMode: AppConstants.pipelineModeGeminiLive,
+            geminiApiKey: 'test_key',
+            geminiLiveModel: 'models/gemini-4-live',
+            geminiLiveAdvancedMode: mode,
+            geminiLiveThinkingLevel: 'high',
+            geminiLiveIncludeThoughts: true,
+          ),
+          pcmPlayer: _FakePcmPlayer(),
+          webSocketConnector: (_) async => socket,
+        );
+        addTearDown(service.dispose);
+
+        final advanced = mode == 'advanced';
+        expect(service.isAdvancedMode, advanced);
+        expect(await service.connect(), isTrue);
+        final setup = jsonDecode(socket.sentMessages.first as String)['setup'];
+        expect(setup['model'], 'models/gemini-4-live');
+        expect(
+          setup['generationConfig']['thinkingConfig'],
+          advanced ? {'thinkingLevel': 'HIGH', 'includeThoughts': true} : null,
+        );
+        final declarations = setup['tools'][0]['functionDeclarations'] as List;
+        expect(declarations, isNotEmpty);
+        expect(declarations.map((tool) => tool['behavior']),
+            everyElement(advanced ? 'NON_BLOCKING' : 'BLOCKING'));
+
+        socket.emit(
+          '{"toolCall":{"functionCalls":[{"id":"call_bg","name":"record_background_speech","args":{"text":"旁白"}}]}}',
+        );
+        await pumpEventQueue();
+
+        final reply = jsonDecode(socket.sentMessages.last as String);
+        final responses = reply['toolResponse']['functionResponses'] as List;
+        expect(responses.single['id'], 'call_bg');
+        expect(responses.single, isNot(contains('scheduling')));
+      });
+    }
+
     test('1. Setup 载荷：Advanced 模式包含 thinkingConfig，Basic 模式缺省', () async {
       // 1.1 Advanced 模式
       final advSocket = _FakeLiveWebSocket();

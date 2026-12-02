@@ -49,12 +49,14 @@ class GeminiLiveToolExecutor {
     required this.onSuppressCurrentTurnAudio,
   });
 
-  /// 执行下发的工具调用列表并根据双模（basic/advanced）与取消状态组装响应载荷
+  /// 执行工具调用并按照会话能力和取消状态组装响应载荷
   Future<GeminiLiveToolExecutionResult> executeCalls({
     required List<GeminiLiveToolCall> calls,
     required bool isAdvanced,
     required Set<String> cancelledIds,
+    bool allowResponseScheduling = true,
   }) async {
+    final useResponseScheduling = isAdvanced && allowResponseScheduling;
     final responses = <Map<String, dynamic>>[];
     Uint8List? capturedPhotoBytes;
 
@@ -88,7 +90,7 @@ class GeminiLiveToolExecutor {
           call.id,
           call.name,
           '已记录背景语音，请保持静默无需回复',
-          scheduling: isAdvanced
+          scheduling: useResponseScheduling
               ? GeminiLiveDialogSetup.schedulingFor(call.name)
               : null,
         ));
@@ -207,8 +209,9 @@ class GeminiLiveToolExecutor {
         call.id,
         call.name,
         resultText,
-        scheduling:
-            isAdvanced ? GeminiLiveDialogSetup.schedulingFor(call.name) : null,
+        scheduling: useResponseScheduling
+            ? GeminiLiveDialogSetup.schedulingFor(call.name)
+            : null,
       ));
     }
 

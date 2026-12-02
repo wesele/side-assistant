@@ -149,7 +149,7 @@
         <label class="field-label">交互架构模式</label>
         <select class="m3-select" id="cfg_pipelineMode" onchange="onPipelineModeChanged(); scheduleAutoSave(true)">
           <option value="cascade">标准级联模式（独立 ASR + LLM + TTS）</option>
-          <option value="gemini_live">Gemini 3.8 Live 全双工模式（端到端语音大模型）</option>
+          <option value="gemini_live">Gemini Live 全双工模式（端到端语音大模型）</option>
         </select>
       </div>
 
@@ -175,11 +175,16 @@
           </div>
           <div id="geminiLiveFieldsGroup">
             <div class="field-group">
-              <label class="field-label">Gemini 3.8 Live 全双工模型</label>
-              <input type="text" class="m3-input" id="cfg_geminiLiveModel" placeholder="gemini-3.8-live" oninput="scheduleAutoSave()">
+              <label class="field-label">Gemini Live 全双工模型</label>
+              <input type="text" class="m3-input" id="cfg_geminiLiveModel" list="geminiLiveModels" placeholder="gemini-3.8-live" oninput="scheduleAutoSave()">
+              <datalist id="geminiLiveModels">
+                <option value="gemini-4-live"></option>
+                <option value="gemini-3.8-live"></option>
+                <option value="gemini-3.8-live-extended-thinking"></option>
+              </datalist>
             </div>
             <div class="field-group" style="margin-top:8px;">
-              <label class="field-label">Gemini 3.8 Live 原生音色 (Voice)</label>
+              <label class="field-label">Gemini Live 原生音色 (Voice)</label>
               <select class="m3-select" id="cfg_geminiLiveVoice" onchange="scheduleAutoSave(true)">
                 <option value="Aoede">Aoede（自然轻快女声 · 默认）</option>
                 <option value="Zephyr">Zephyr（明亮清脆女声）</option>
@@ -218,7 +223,7 @@
               <label class="field-label">Gemini Live 对话模式</label>
               <select class="m3-select" id="cfg_geminiLiveAdvancedMode" onchange="scheduleAutoSave(true)">
                 <option value="auto">自动(按模型判断)</option>
-                <option value="advanced">高级(Extended Thinking)</option>
+                <option value="advanced">高级（启用深度思考）</option>
                 <option value="basic">初级</option>
               </select>
             </div>

@@ -292,7 +292,7 @@ class GeminiLiveTurnCoordinator {
         llmDecision: 'Gemini Live 全双工直通',
         shouldReply: true,
         intent: 'gemini_live',
-        detail: 'Gemini 3.8 Live 实时音频流理解与回答',
+        detail: 'Gemini Live 实时音频流理解与回答',
       );
     }
     onNotify();
@@ -452,7 +452,7 @@ class GeminiLiveTurnCoordinator {
 
     stateMachine.setStatus(
       AssistantStatus.listeningContent,
-      'Gemini 3.8 Live 全双工通话中，请直接说话',
+      'Gemini Live 全双工通话中，请直接说话',
     );
     stateMachine.resetContinuousTimer();
     onNotify();
@@ -507,7 +507,7 @@ class GeminiLiveTurnCoordinator {
     } else {
       stateMachine.setStatus(
         AssistantStatus.listeningContent,
-        'Gemini 3.8 Live 全双工通话中，请直接说话',
+        'Gemini Live 全双工通话中，请直接说话',
       );
       stateMachine.resetContinuousTimer();
     }

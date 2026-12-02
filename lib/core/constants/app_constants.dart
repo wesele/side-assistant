@@ -41,20 +41,27 @@ class AppConstants {
   /// 静音断句超时的调节步进（秒），UI 滑块与 Web 控制台共用。
   static const double silenceTimeoutStepSeconds = 0.1;
 
-  // 顶层对话管线模式：1. 标准级联管线 (ASR + LLM + TTS) 2. Gemini 3.8 Live 端到端全双工模式
+  // 顶层对话管线模式：1. 标准级联管线 (ASR + LLM + TTS) 2. Gemini Live 端到端全双工模式
   static const String pipelineModeCascade = 'cascade';
   static const String pipelineModeGeminiLive = 'gemini_live';
   static const String defaultPipelineMode = pipelineModeCascade;
 
-  // Gemini 3.8 Live 端到端全双工对话默认配置
+  // Gemini Live 端到端全双工对话配置
   static const String defaultGeminiLiveModel = 'gemini-3.8-live';
   static const String geminiLiveExtendedThinkingModel =
       'gemini-3.8-live-extended-thinking';
+  static const String gemini4LiveModel = 'gemini-4-live';
   static const List<String> geminiLiveModels = [
+    gemini4LiveModel,
     defaultGeminiLiveModel,
     geminiLiveExtendedThinkingModel,
   ];
   static const String defaultGeminiLiveVoice = 'Aoede';
+
+  static bool isGemini4LiveModel(String model) {
+    final name = model.trim();
+    return name == gemini4LiveModel || name == 'models/$gemini4LiveModel';
+  }
 
   // Gemini Live 高级双模式配置
   static const String geminiLiveAdvancedModeAuto = 'auto';

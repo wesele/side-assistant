@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/models/app_settings.dart';
 import '../../core/models/camera_capture_result.dart';
 import '../../core/models/chat_message.dart';
@@ -20,7 +21,7 @@ import 'support/gemini_live_key_rotator.dart';
 import 'support/gemini_live_pcm.dart';
 import 'support/gemini_live_tool_executor.dart';
 
-/// Gemini 3.8 Live 端到端全双工语音对话服务 (BidiGenerateContent)
+/// Gemini Live 端到端全双工语音对话服务 (BidiGenerateContent)
 ///
 /// 特性：16k/24k PCM 实时双向流、毫秒打断、双向字幕、内置工具链、长连接无感续期。
 class GeminiLiveDialogService implements GeminiLiveSessionPort {
@@ -292,7 +293,7 @@ class GeminiLiveDialogService implements GeminiLiveSessionPort {
       debugPrint('[GeminiLiveDialogService] 已建立全双工会话: '
           '${GeminiLiveDialogSetup.model(settings)} '
           '(${DateTime.now().difference(connectStart).inMilliseconds}ms)');
-      onStatusHintChanged?.call('Gemini 3.8 Live 全双工通话中，请直接说话');
+      onStatusHintChanged?.call('Gemini Live 全双工通话中，请直接说话');
       return true;
     } catch (e, st) {
       final errMsg = e is StateError ? e.message : e.toString();
@@ -748,6 +749,10 @@ class GeminiLiveDialogService implements GeminiLiveSessionPort {
   }
 
   Future<void> _executeToolCalls(List<GeminiLiveToolCall> calls) async {
+    final socket = _socket;
+    if (socket == null) return;
+    final isAdvanced = isAdvancedMode;
+    final isGemini4 = AppConstants.isGemini4LiveModel(settings.geminiLiveModel);
     final hasNonBgTool = calls.any((c) => c.name != 'record_background_speech');
     if (hasNonBgTool) {
       _clearBackgroundSuppression();
@@ -766,31 +771,35 @@ class GeminiLiveDialogService implements GeminiLiveSessionPort {
     try {
       final result = await _toolExecutor.executeCalls(
         calls: calls,
-        isAdvanced: isAdvancedMode,
+        isAdvanced: isAdvanced,
+        allowResponseScheduling: !isGemini4,
         cancelledIds: _cancelledToolCallIds,
       );
+      if (!identical(_socket, socket)) return;
 
       final hasBgResponse =
           result.responses.any((r) => r['name'] == 'record_background_speech');
-      if (hasBgResponse && !isAdvancedMode) {
+      if (hasBgResponse && !isAdvanced) {
         _awaitingSuppressedPostToolTurn = true;
       }
 
-      if (result.responses.isNotEmpty && _isReady && _socket != null) {
+      if (result.responses.isNotEmpty && _isReady) {
         final frames = GeminiLiveDialogPreview.buildToolFollowupPayloads(
           responses: result.responses,
           capturedPhotoBytes: result.capturedPhotoBytes,
-          isAdvanced: isAdvancedMode,
+          isAdvanced: isAdvanced,
         );
         for (final frame in frames) {
-          _socket!.add(frame);
+          socket.add(frame);
         }
       }
     } finally {
-      for (final call in calls) {
-        _pendingToolCallIds.remove(call.id);
+      if (identical(_socket, socket)) {
+        for (final call in calls) {
+          _pendingToolCallIds.remove(call.id);
+        }
+        _maybePerformPendingKeySwitch();
       }
-      _maybePerformPendingKeySwitch();
     }
   }
 

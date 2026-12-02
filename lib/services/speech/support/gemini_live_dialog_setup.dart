@@ -9,7 +9,7 @@ import '../../llm/support/custom_tools_prompt_builder.dart';
 import '../../llm/tools/custom_tool_manager.dart';
 import 'gemini_live_capabilities.dart';
 
-/// Gemini 3.8 Live 全双工会话协议消息构造器（无状态纯函数，便于脱离网络单测）
+/// Gemini Live 全双工会话协议消息构造器
 class GeminiLiveDialogSetup {
   const GeminiLiveDialogSetup._();
 
@@ -91,7 +91,7 @@ class GeminiLiveDialogSetup {
   static List<Map<String, dynamic>> buildTools(
     AppSettings settings, {
     bool allowCapturePhoto = true,
-    bool nonBlocking = false,
+    String? functionBehavior,
   }) {
     final tools = <Map<String, dynamic>>[];
 
@@ -233,9 +233,9 @@ class GeminiLiveDialogSetup {
       });
     }
 
-    if (nonBlocking) {
+    if (functionBehavior != null) {
       for (final decl in functionDeclarations) {
-        decl['behavior'] = 'NON_BLOCKING';
+        decl['behavior'] = functionBehavior;
       }
     }
 
@@ -248,7 +248,7 @@ class GeminiLiveDialogSetup {
     return tools;
   }
 
-  /// 构建 BidiGenerateContent 首帧 `setup` 消息（遵循 Gemini 3.8 Live 官方最佳实践）
+  /// 构建 BidiGenerateContent 首帧 `setup` 消息
   static Map<String, dynamic> buildSetupMessage({
     required AppSettings settings,
     String? modelOverride,
@@ -277,10 +277,15 @@ class GeminiLiveDialogSetup {
           settings,
           customToolManager: customToolManager,
         );
+    final isGemini4 = AppConstants.isGemini4LiveModel(resolvedModel);
     final tools = buildTools(
       settings,
       allowCapturePhoto: allowCapturePhoto,
-      nonBlocking: advanced,
+      functionBehavior: switch ((advanced, isGemini4)) {
+        (true, _) => 'NON_BLOCKING',
+        (false, true) => 'BLOCKING',
+        (false, false) => null,
+      },
     );
 
     final effectiveThinkingLevel = (isPreview && advanced)
@@ -303,7 +308,9 @@ class GeminiLiveDialogSetup {
           },
           if (advanced)
             'thinkingConfig': <String, dynamic>{
-              'thinkingLevel': effectiveThinkingLevel,
+              'thinkingLevel': isGemini4
+                  ? effectiveThinkingLevel.toUpperCase()
+                  : effectiveThinkingLevel,
               'includeThoughts': effectiveIncludeThoughts,
             },
         },

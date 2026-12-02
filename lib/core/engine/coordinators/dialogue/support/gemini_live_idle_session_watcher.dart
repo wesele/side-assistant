@@ -138,7 +138,7 @@ class GeminiLiveIdleSessionWatcher {
       stateMachine.enterContinuousMode();
       stateMachine.setStatus(
         AssistantStatus.listeningContent,
-        'Gemini 3.8 Live 全双工通话中，请直接说话',
+        'Gemini Live 全双工通话中，请直接说话',
       );
       onScheduleIdle();
       return;
@@ -164,7 +164,7 @@ class GeminiLiveIdleSessionWatcher {
       stateMachine.enterContinuousMode();
       stateMachine.setStatus(
         AssistantStatus.listeningContent,
-        '正在连接 Gemini 3.8 Live...',
+        '正在连接 Gemini Live...',
       );
       final ok = await liveSession.connect();
       if (!micSessionOpen || _disposed) {
@@ -175,7 +175,7 @@ class GeminiLiveIdleSessionWatcher {
           ? AssistantStatus.listeningContent
           : AssistantStatus.idle;
       final hint = ok
-          ? 'Gemini 3.8 Live 全双工通话中，请直接说话'
+          ? 'Gemini Live 全双工通话中，请直接说话'
           : (liveSession.lastError ??
               (liveSession.isActive
                   ? '正在切换 Gemini Live 备用 Key...'

@@ -252,7 +252,12 @@ void main() {
       await tester.tap(popupBtn);
       await tester.pumpAndSettle();
 
-      // 弹出选项中应有预设模型
+      await tester.tap(find.text(AppConstants.gemini4LiveModel));
+      await tester.pumpAndSettle();
+      expect(find.text(AppConstants.gemini4LiveModel), findsOneWidget);
+
+      await tester.tap(popupBtn);
+      await tester.pumpAndSettle();
       expect(find.text(AppConstants.geminiLiveExtendedThinkingModel),
           findsOneWidget);
 

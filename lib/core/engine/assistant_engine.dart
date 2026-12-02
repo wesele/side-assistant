@@ -170,6 +170,9 @@ class AssistantEngine extends ChangeNotifier implements AssistantDriverPort {
 
   void _handleGeminiLiveMicTest(String text) {
     _voiceCoordinator.micTestText = text;
+    final engine = AppConstants.isGemini4LiveModel(_settings.geminiLiveModel)
+        ? 'Gemini 4 Live'
+        : 'Gemini 3.8 Live';
     final now = DateTime.now();
     final timeStr =
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
@@ -177,14 +180,14 @@ class AssistantEngine extends ChangeNotifier implements AssistantDriverPort {
       'time': timeStr,
       'text': text,
       'durationMs': 0,
-      'engine': 'Gemini 3.8 Live',
+      'engine': engine,
       'similarity': null,
       'similarityPercent': null,
       'speakerMatched': null,
       'speakerStatus': '实时全双工流',
       'llmDecision': 'Gemini Live 直通',
       'shouldReply': true,
-      'detail': 'Gemini 3.8 Live 实时双向音频识别',
+      'detail': '$engine 实时双向音频识别',
     });
     if (_voiceCoordinator.micTestHistory.length > 20) {
       _voiceCoordinator.micTestHistory.removeRange(
@@ -196,7 +199,7 @@ class AssistantEngine extends ChangeNotifier implements AssistantDriverPort {
       _eventController.add(MicTestUpdatedEvent(
         text,
         _voiceCoordinator.micTestHistory,
-        engine: 'Gemini 3.8 Live',
+        engine: engine,
       ));
     }
     notifyListeners();

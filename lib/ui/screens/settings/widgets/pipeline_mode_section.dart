@@ -145,7 +145,7 @@ class _PipelineModeSectionState extends State<PipelineModeSection> {
   Future<void> _testGeminiLiveConnection() async {
     setState(() {
       _isTestingLive = true;
-      _liveTestResult = '正在连接 Gemini 3.8 Live...';
+      _liveTestResult = '正在连接 Gemini Live...';
     });
 
     final result = await widget.controller.testGeminiAsrConnection(
@@ -290,7 +290,7 @@ class _PipelineModeSectionState extends State<PipelineModeSection> {
                       ),
                       DropdownMenuItem(
                         value: AppConstants.pipelineModeGeminiLive,
-                        child: Text('Gemini 3.8 Live 全双工模式（端到端语音大模型）'),
+                        child: Text('Gemini Live 全双工模式（端到端语音大模型）'),
                       ),
                     ],
                     onChanged: (v) {
@@ -383,7 +383,7 @@ class _PipelineModeSectionState extends State<PipelineModeSection> {
                         ),
                         DropdownMenuItem(
                           value: AppConstants.geminiLiveAdvancedModeAdvanced,
-                          child: Text('高级（Extended Thinking）'),
+                          child: Text('高级（启用深度思考）'),
                         ),
                         DropdownMenuItem(
                           value: AppConstants.geminiLiveAdvancedModeBasic,
@@ -487,7 +487,7 @@ class _PipelineModeSectionState extends State<PipelineModeSection> {
                               )
                             : const Icon(Icons.wifi_tethering),
                         label: Text(
-                          _isTestingLive ? '测试中...' : '测试 Gemini 3.8 Live 连通性',
+                          _isTestingLive ? '测试中...' : '测试 Gemini Live 连通性',
                         ),
                       ),
                       OutlinedButton.icon(
